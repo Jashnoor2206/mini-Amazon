@@ -76,7 +76,7 @@ const productSchema = new mongoose.Schema({
   
   }, { timestamps: true });
   
-productSchema.index({ name: "text", description: "text" }); // this is mongodb's default seach engine , let's you search
+productSchema.index({ name: "text", description: "text" , brand : "text"}); // this is mongodb's default seach engine , let's you search
 const product = mongoose.model("items", productSchema)
 module.exports = product;
 module.exports.CATEGORIES_LABEL = CATEGORIES_LABEL;

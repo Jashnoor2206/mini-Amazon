@@ -45,8 +45,8 @@
         </a>
       <% } %>
 
-      <form class="search-bar" action="/search" method="GET">
-        <input type="text" name="q" placeholder="Search products, brands and more" aria-label="Search products">
+      <form class="search-bar" action="/amazon-clone" method="GET">
+        <input type="text" name="q" value="<%= q %>" placeholder="Search products, brands and more" aria-label="Search products">
         <button type="submit" aria-label="Search">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
@@ -96,7 +96,10 @@
 
   <!-- Hero -->
   <section class="hero" id="hero">
-    <% if (selected) { %>
+    <% if (q) { %>
+      <h1>Results for "<%= q %>"</h1>
+      <p><%= listings.length %> <%= listings.length === 1 ? 'product' : 'products' %> found<%= selected ? ' in ' + categories[selected] : '' %>.</p>
+    <% } else if (selected) { %>
       <h1><%= categories[selected] %></h1>
       <p><%= listings.length %> <%= listings.length === 1 ? 'product' : 'products' %> in <%= categories[selected] %>.</p>
     <% } else { %>
@@ -111,7 +114,13 @@
     <div class="product-grid" id="product-grid">
       <% if (!listings || !listings.length) { %>
         <p class="empty-state">
-          <%= selected ? 'No products in ' + categories[selected] + 'yet.' : 'No products to show yet' %>
+          <% if (q) { %>
+            No products match "<%= q %>". Try a different word.
+          <% } else if (selected) { %>
+            No products in <%= categories[selected] %> yet.
+          <% } else { %>
+            No products to show yet.
+          <% } %>
         </p>
       <% } %>
       <% listings.forEach((listing, i) => { %>

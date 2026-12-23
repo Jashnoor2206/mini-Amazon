@@ -326,15 +326,24 @@ async function removeAddress(req, res){
 
 async function homePage(req, res){
     try{
+        const q = (req.query.q || '').trim().slice(0, 100);
+        // req.query.q reads the query part and '' is there for empty query and slice 0,100 caps the query to length so that user does not enter useless things
         const selected = Object.hasOwn(CATEGORIES_LABEL, req.query.category || '') ? req.query.category : null;
         // express reads everything after ? into req.query . Basically this line says that is the category given in url among the CATEGORIES_LABEL is yes then selected = that category if no then slected = null which means show all categories . But why || '' , because if we dont specify the category , like we simply open the homePage then category = empty string which does not match CATEGORIES_LABEL so selected becomes null .
 
         const filter = {status : "active"};
-        if(selected){
-            const productIds = await Product.find({category : selected , isActive : true}).distinct("_id");
+        if(selected || q){
+            const productQuery = {isActive : true};
+            // this line doesn't filter anything its only an object sitting in a variable . Nothing touches database yet 
+            if(selected) productQuery.category = selected;
+            // it adds a new key called category to the object . If key already existed then it would replace it 
+            if(q) productQuery.$text = {$search : q};
+            // it adds a new key named $text . $ is just a part of the name , MongoDB reads key starting with $ as special commands . $text means "use the text index" . Its value {$search : q} tells which words to look up
+
+            const productIds = await Product.find(productQuery).distinct("_id");
             // above line is self explanatory , now the meaning of .distinct("_id") is that instead of returning whole product it returns only the array of productIds 
             filter.product = {$in : productIds};
-            // this line addds the second condition to the filter . $in is a mongoDB condition meaning " the value is one of these " . This basically means that out of active listings give the products whose productIds is in productIds
+            // this line adds the second condition to the filter . $in is a mongoDB condition meaning " the value is one of these " . This basically means that out of active listings give the products whose productIds is in productIds
         }
         // why writing the above line ? homePage shows listing and listings doesn't store product categories , so to filter the products we have to go Listing -> Product then filter . 
         const listings = await Listing.find(filter)
@@ -359,7 +368,8 @@ async function homePage(req, res){
             user, 
             wishlistIds,
             categories : CATEGORIES_LABEL,
-            selected
+            selected,
+            q
         });
     }catch(err){
         console.log(err);
