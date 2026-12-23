@@ -58,32 +58,28 @@ async function seed(){
         {
           name: "iPhone 15",
           description: "Apple iPhone 15, 128GB",
-          category: "Electronics",
-          subCategory: "Mobiles",
+          category: "electronics",
           brand: "Apple",
           images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCp4w3CpZCaGrD8JA1v7AQqmD_p4b8oSstJ6YfHxH_-A&s=10"]
         },
         {
           name: "Sony WH-1000XM5",
           description: "Wireless noise-cancelling headphones",
-          category: "Electronics",
-          subCategory: "Audio",
+          category: "electronics",
           brand: "Sony",
           images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4ytoI7tASYwbEzUr2omAgPSMePuY1j6-k_QBHWNqtDw&s=10"]
         },
         {
           name: "Boat Rockerz 450",
           description: "Bluetooth on-ear headphones",
-          category: "Electronics",
-          subCategory: "Audio",
+          category: "electronics",
           brand: "Boat",
           images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpzDkle_QcXRbe4rwuCBSUhTQdTX25508CU2DyDXgy5Q&s"]
         },
         {
           name: "Blue Tshirt",
           description: "100 % cotton navy blue tshirt , M Size",
-          category: "Cloth",
-          subCategory: "Upper Wear",
+          category: "fashion",
           brand: "Wrogn",
           images: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwcBiFYcL3_ZqbVGgW9W8jE3iOuWSArm4zreD-ZagBag&s=10"]
         }

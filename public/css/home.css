@@ -258,6 +258,26 @@ svg.icon {
   color: var(--cream);
 }
 
+/* make each link fill the strip's height so the underline sits on the bottom edge */
+.category-strip a {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.category-strip a.active {
+  color: var(--cream);
+  font-weight: 500;
+  border-bottom-color: var(--cream);
+}
+
+/* slight fade while a category loads */
+.product-grid.loading {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
 .cat-menu {
   display: flex;
   align-items: center;

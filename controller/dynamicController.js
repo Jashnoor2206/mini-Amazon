@@ -14,7 +14,8 @@ const MIN_PASSWORD_LEN = 6;
 const BCRYPT_ROUNDS = 10;
 const OTP_LIFETIME_MS = 10*60*1000; // otp lifetime of 10 minutes or 600000 milliseconds
 const OTP_COOLDOWN_MS = 60*1000; // resend otp cooldown of 60 seconds or 60000 ms
-// const Product = require('../model/product');
+const Product = require('../model/product');
+const { CATEGORIES_LABEL } = require('../model/product');
 
 
 
@@ -325,7 +326,18 @@ async function removeAddress(req, res){
 
 async function homePage(req, res){
     try{
-        const listings = await Listing.find({status : "active"})
+        const selected = Object.hasOwn(CATEGORIES_LABEL, req.query.category || '') ? req.query.category : null;
+        // express reads everything after ? into req.query . Basically this line says that is the category given in url among the CATEGORIES_LABEL is yes then selected = that category if no then slected = null which means show all categories . But why || '' , because if we dont specify the category , like we simply open the homePage then category = empty string which does not match CATEGORIES_LABEL so selected becomes null .
+
+        const filter = {status : "active"};
+        if(selected){
+            const productIds = await Product.find({category : selected , isActive : true}).distinct("_id");
+            // above line is self explanatory , now the meaning of .distinct("_id") is that instead of returning whole product it returns only the array of productIds 
+            filter.product = {$in : productIds};
+            // this line addds the second condition to the filter . $in is a mongoDB condition meaning " the value is one of these " . This basically means that out of active listings give the products whose productIds is in productIds
+        }
+        // why writing the above line ? homePage shows listing and listings doesn't store product categories , so to filter the products we have to go Listing -> Product then filter . 
+        const listings = await Listing.find(filter)
             .populate("product")
             .populate("seller", "storeName rating")
             .limit(20);
@@ -342,7 +354,13 @@ async function homePage(req, res){
             user = await User.findById(userPayload._id);
         }
         const wishlistIds = user ? user.wishlist.map(id => id.toString()) : [];
-        res.render('homePage', {listings, user: user, wishlistIds});
+        res.render('homePage', {
+            listings, 
+            user, 
+            wishlistIds,
+            categories : CATEGORIES_LABEL,
+            selected
+        });
     }catch(err){
         console.log(err);
         res.status(500).send('Something wrong happened while loading homePage')

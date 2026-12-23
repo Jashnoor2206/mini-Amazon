@@ -46,14 +46,6 @@
       <% } %>
 
       <form class="search-bar" action="/search" method="GET">
-        <select name="category" class="search-category" aria-label="Search category">
-          <option value="all">All</option>
-          <option value="electronics">Electronics</option>
-          <option value="fashion">Fashion</option>
-          <option value="home">Home & Kitchen</option>
-          <option value="beauty">Beauty</option>
-          <option value="grocery">Grocery</option>
-        </select>
         <input type="text" name="q" placeholder="Search products, brands and more" aria-label="Search products">
         <button type="submit" aria-label="Search">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -85,33 +77,42 @@
     </div>
 
     <!-- Category strip -->
-    <nav class="category-strip" aria-label="Categories">
-      <button type="button" class="cat-menu">
+    <nav class="category-strip" id="category-strip" aria-label="Categories">
+      <a href="/amazon-clone" data-category
+         class="cat-menu <%= selected ? '' : 'active' %>"
+         <%- selected ? '' : 'aria-current="page"' %>>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         All Categories
-      </button>
-      <a href="/category/electronics">Electronics</a>
-      <a href="/category/fashion">Fashion</a>
-      <a href="/category/home-kitchen">Home & Kitchen</a>
-      <a href="/category/beauty">Beauty</a>
-      <a href="/category/grocery">Grocery</a>
+      </a>
+      <% Object.entries(categories).forEach(([slug, label]) => { %>
+        <a href="/amazon-clone?category=<%= slug %>" data-category
+           class="<%= slug === selected ? 'active' : '' %>"
+           <%- slug === selected ? 'aria-current="page"' : '' %>><%= label %></a>
+      <% }) %>
       <a href="/deals">Today's Deals</a>
       <a href="/sell">Sell on Node</a>
     </nav>
   </header>
 
   <!-- Hero -->
-  <section class="hero">
-    <h1>Everything you need, delivered.</h1>
-    <p>Shop top brands across fashion, electronics, home & more.</p>
+  <section class="hero" id="hero">
+    <% if (selected) { %>
+      <h1><%= categories[selected] %></h1>
+      <p><%= listings.length %> <%= listings.length === 1 ? 'product' : 'products' %> in <%= categories[selected] %>.</p>
+    <% } else { %>
+      <h1>Everything you need, delivered.</h1>
+      <p>Shop top brands across fashion, electronics, home & more.</p>
+    <% } %>
   </section>
 
   <!-- Product grid -->
   <main class="shop-section">
     <h2>Just for you</h2>
-    <div class="product-grid">
+    <div class="product-grid" id="product-grid">
       <% if (!listings || !listings.length) { %>
-        <p class="empty-state">No products to show yet.</p>
+        <p class="empty-state">
+          <%= selected ? 'No products in ' + categories[selected] + 'yet.' : 'No products to show yet' %>
+        </p>
       <% } %>
       <% listings.forEach((listing, i) => { %>
         <% if (!listing.product) return; %>
